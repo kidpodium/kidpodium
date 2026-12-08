@@ -40,3 +40,5 @@ use the editor.
 - Debate topics and their age filter live in `src/lib/debates.ts`; state/city options in `src/lib/india-locations.ts`. Why: routes stay presentational and rules are testable.
 - Page chrome comes from `PageShell`; simple text pages use `ContentPage`. Why: consistent header/footer.
 - Brand colors, gradients and fonts are tokens/utilities in `src/styles.css` (`bg-brand-gradient`, `bg-navy`, `font-display`). Why: no hard-coded colors in components.
+- Debate turns: queries and posting live in `src/lib/debate-entries.ts`, recording UI in `DebateRecorder`; the turn-taking rule and recording limit are in `src/lib/debates.ts` and re-enforced by the `debate_entries` insert trigger and checks. Why: the browser rule is only a hint; the database is the guard.
+- Debate audio is stored privately under `<user id>/…` and played through signed URLs; speaker name and age group on a turn are set by the database, never sent by the browser. Why: kids hear only their own age group and names cannot be faked.

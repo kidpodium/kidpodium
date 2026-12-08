@@ -15,6 +15,13 @@
       "when": 1796746023259,
       "tag": "0001_profile_dob_state_city_lock_name_gender",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796746970130,
+      "tag": "0002_debate_entries_audio_turns",
+      "breakpoints": true
     }
   ]
 }

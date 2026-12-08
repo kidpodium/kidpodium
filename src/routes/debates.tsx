@@ -51,6 +51,8 @@ function Page() {
         tag: labelOf(debate.ageGroup),
         title: debate.title,
         text: debate.text,
+        link: { to: "/debates/$slug", params: { slug: debate.slug } },
+        linkLabel: "Join this debate",
       }))}
     >
       {!loading && user && !ageGroup ? (

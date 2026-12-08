@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      debate_entries: {
+        Row: {
+          age_group: string
+          audio_path: string
+          created_at: string
+          debate_slug: string
+          duration_seconds: number
+          id: string
+          side: string
+          speaker_name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          age_group?: string
+          audio_path: string
+          created_at?: string
+          debate_slug: string
+          duration_seconds: number
+          id?: string
+          side: string
+          speaker_name?: string
+          user_id: string
+        }
+        Update: {
+          age_group?: string
+          audio_path?: string
+          created_at?: string
+          debate_slug?: string
+          duration_seconds?: number
+          id?: string
+          side?: string
+          speaker_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "debate_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           age_group: string | null
@@ -62,7 +107,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      age_group_of: { Args: { _dob: string }; Returns: string }
+      my_age_group: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       [_ in never]: never
