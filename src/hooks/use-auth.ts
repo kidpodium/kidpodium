@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -27,14 +28,18 @@ export const profileOptions = (userId: string) =>
 
 /** Signed-in user and their profile, for showing the right buttons. Not a route guard. */
 export function useAuth() {
-  const userQuery = useQuery(authUserOptions);
-  const user = userQuery.data ?? null;
+  // The session lives in the browser, so the first render matches the server (no user yet).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const userQuery = useQuery({ ...authUserOptions, enabled: mounted });
+  const user = mounted ? (userQuery.data ?? null) : null;
   const profileQuery = useQuery({ ...profileOptions(user?.id ?? ""), enabled: !!user });
 
   return {
     user,
     profile: profileQuery.data ?? null,
-    isLoading: userQuery.isPending,
+    isLoading: !mounted || userQuery.isPending,
     profileLoading: !!user && profileQuery.isPending,
     hasPassword: !!user && user.user_metadata["password_set"] === true,
   };

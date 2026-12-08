@@ -88,12 +88,14 @@ function ProfileSetup() {
     save.mutate(parsed.data);
   }
 
-  const set = (key: keyof typeof form) => (value: string) =>
+  const set = (key: keyof typeof form) => (value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+    setErrors(({ [key]: _cleared, ...rest }) => rest);
+  };
 
   return (
     <PageShell>
-      <div className="bg-soft-gradient px-4 py-10">
+      <div className="flex-1 bg-soft-gradient px-4 py-10">
         <form
           onSubmit={onSubmit}
           noValidate

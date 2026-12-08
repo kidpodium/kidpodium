@@ -168,7 +168,7 @@ function Index() {
             width={1100}
             height={1005}
             fetchPriority="high"
-            className="mx-auto w-full max-w-lg"
+            className="mx-auto w-full max-w-lg mix-blend-multiply"
           />
         </div>
       </section>
