@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 
-type Item = { title: string; text: string; tag?: string };
+type Item = { title: string; text: string; tag?: string | undefined };
 
 /** Shared layout for the activity and information pages. */
 export function ContentPage({
@@ -12,13 +12,16 @@ export function ContentPage({
   intro,
   note,
   items,
+  children,
 }: {
   icon: LucideIcon;
   eyebrow: string;
   title: string;
   intro: string;
-  note?: string;
+  note?: string | undefined;
   items: Item[];
+  /** Extra content shown between the intro and the list. */
+  children?: React.ReactNode;
 }) {
   return (
     <PageShell>
@@ -39,6 +42,7 @@ export function ContentPage({
           ) : null}
         </div>
       </section>
+      {children}
       <section className="mx-auto grid max-w-4xl gap-4 px-4 py-12 sm:grid-cols-2">
         {items.map((item) => (
           <article key={item.title} className="rounded-3xl border bg-card p-6">

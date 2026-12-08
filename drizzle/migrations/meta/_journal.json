@@ -8,6 +8,13 @@
       "when": 1796744162572,
       "tag": "0000_create_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796746023259,
+      "tag": "0001_profile_dob_state_city_lock_name_gender",
+      "breakpoints": true
     }
   ]
 }

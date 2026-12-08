@@ -35,5 +35,8 @@ use the editor.
 - Signed-in-only pages go under `src/routes/_authenticated/`; `/` stays public. Why: the session is browser-only, so the gate runs client-side.
 - A user counts as fully registered when `user_metadata.password_set` is true and a `profiles` row exists; `/auth` routes them to the missing step. Why: sign-up is code-first, password second.
 - Profile validation lives in `src/lib/profile.ts` (zod) and mirrors the `profiles` table checks. Why: keep form and database rules in step.
+- Age group is always derived from `profiles.date_of_birth` with `ageGroupFromDob`, never stored. Why: a stored group goes stale on birthdays.
+- Editing an existing profile sends only the columns `authenticated` has column-level UPDATE on; locked fields are enforced by those grants, so use `update`, not `upsert`. Why: the database, not the form, guarantees locked fields.
+- Debate topics and their age filter live in `src/lib/debates.ts`; state/city options in `src/lib/india-locations.ts`. Why: routes stay presentational and rules are testable.
 - Page chrome comes from `PageShell`; simple text pages use `ContentPage`. Why: consistent header/footer.
 - Brand colors, gradients and fonts are tokens/utilities in `src/styles.css` (`bg-brand-gradient`, `bg-navy`, `font-display`). Why: no hard-coded colors in components.

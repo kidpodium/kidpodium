@@ -16,34 +16,43 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
-          age_group: string
-          class: string
+          age_group: string | null
+          city: string | null
+          class: string | null
           created_at: string
+          date_of_birth: string | null
           full_name: string
           gender: string
           id: string
-          location: string
+          location: string | null
+          state: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
-          age_group: string
-          class: string
+          age_group?: string | null
+          city?: string | null
+          class?: string | null
           created_at?: string
+          date_of_birth?: string | null
           full_name: string
           gender: string
           id: string
-          location: string
+          location?: string | null
+          state?: string | null
           updated_at?: string
         }
         Update: {
-          age_group?: string
-          class?: string
+          age_group?: string | null
+          city?: string | null
+          class?: string | null
           created_at?: string
+          date_of_birth?: string | null
           full_name?: string
           gender?: string
           id?: string
-          location?: string
+          location?: string | null
+          state?: string | null
           updated_at?: string
         }
         Relationships: []

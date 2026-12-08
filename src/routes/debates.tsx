@@ -1,7 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { Swords } from "lucide-react";
 
 import { ContentPage } from "@/components/ContentPage";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
+import { DEBATES, debatesForAgeGroup } from "@/lib/debates";
+import { AGE_GROUPS, ageGroupFromDob } from "@/lib/profile";
 
 const title = "Debate Arena | KidPodium";
 const description =
@@ -21,46 +25,57 @@ export const Route = createFileRoute("/debates")({
   component: Page,
 });
 
+const labelOf = (value: string) => AGE_GROUPS.find((group) => group.value === value)?.label;
+
 function Page() {
+  const { user, profile, isLoading, profileLoading } = useAuth();
+  const loading = isLoading || profileLoading;
+  const ageGroup = ageGroupFromDob(profile?.date_of_birth);
+
+  // Signed-in kids see only their own age group; visitors see the sample list.
+  const debates = loading ? [] : user ? debatesForAgeGroup(ageGroup) : DEBATES;
+  const note = loading
+    ? undefined
+    : user && ageGroup
+      ? `Debates for your age group: ${labelOf(ageGroup)}`
+      : "Sample topics — live rounds are opening soon";
+
   return (
     <ContentPage
       icon={Swords}
       eyebrow="Debate Arena"
       title="Browse debates"
       intro={description}
-      note="Sample topics — live rounds are opening soon"
-      items={[
-        {
-          tag: "9–12 years",
-          title: "Should homework be optional?",
-          text: "Argue for free evenings or for extra practice — and back it up with reasons.",
-        },
-        {
-          tag: "9–12 years",
-          title: "Are zoos good for animals?",
-          text: "Weigh up conservation and care against life in the wild.",
-        },
-        {
-          tag: "12–15 years",
-          title: "Should phones be allowed in class?",
-          text: "Learning tool or distraction? Make your strongest case.",
-        },
-        {
-          tag: "12–15 years",
-          title: "Is space exploration worth the cost?",
-          text: "Compare big discoveries with problems to solve here on Earth.",
-        },
-        {
-          tag: "15–18 years",
-          title: "Should voting start at 16?",
-          text: "Debate rights, responsibility and who gets a say in the future.",
-        },
-        {
-          tag: "15–18 years",
-          title: "Will AI create more jobs than it replaces?",
-          text: "Use evidence and examples to predict the world of work.",
-        },
-      ]}
-    />
+      note={note}
+      items={debates.map((debate) => ({
+        tag: labelOf(debate.ageGroup),
+        title: debate.title,
+        text: debate.text,
+      }))}
+    >
+      {!loading && user && !ageGroup ? (
+        <div className="mx-auto max-w-xl px-4 pt-12 text-center">
+          <div className="rounded-3xl border bg-card p-6">
+            <h2 className="text-xl font-semibold">
+              {profile?.date_of_birth
+                ? "No debates for your age right now"
+                : "Add your date of birth to see your debates"}
+            </h2>
+            <p className="mt-2 text-muted-foreground">
+              {profile?.date_of_birth
+                ? "Debates are for speakers aged 9 to 18."
+                : "We use it to show the debates made for your age group."}
+            </p>
+            {profile?.date_of_birth ? null : (
+              <Button asChild variant="hero" size="lg" className="mt-4">
+                <Link to="/profile-setup">
+                  {profile ? "Update my profile" : "Finish my profile"}
+                </Link>
+              </Button>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </ContentPage>
   );
 }

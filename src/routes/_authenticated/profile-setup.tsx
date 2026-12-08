@@ -1,13 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { format, subDays, subYears } from "date-fns";
+import { CalendarIcon } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { LogoMark } from "@/components/Logo";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -17,7 +21,16 @@ import {
 } from "@/components/ui/select";
 import { profileOptions } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { AGE_GROUPS, GENDERS, profileSchema } from "@/lib/profile";
+import { INDIA_STATES, citiesOf } from "@/lib/india-locations";
+import {
+  AGE_GROUPS,
+  GENDERS,
+  MAX_AGE,
+  MIN_AGE,
+  ageGroupFromDob,
+  profileSchema,
+  profileUpdateSchema,
+} from "@/lib/profile";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/profile-setup")({
@@ -31,42 +44,58 @@ export const Route = createFileRoute("/_authenticated/profile-setup")({
   component: ProfileSetup,
 });
 
-type Errors = Partial<Record<"full_name" | "age_group" | "class" | "location" | "gender", string>>;
+type FieldKey = "full_name" | "gender" | "date_of_birth" | "state" | "city";
+type Errors = Partial<Record<FieldKey, string>>;
+
+function toDate(dob: string): Date | undefined {
+  const [y, m, d] = dob.split("-").map(Number);
+  return y && m && d ? new Date(y, m - 1, d) : undefined;
+}
 
 function ProfileSetup() {
   const { user } = Route.useRouteContext();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: existing, isPending } = useQuery(profileOptions(user.id));
+  const locked = !!existing;
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<Record<FieldKey, string>>({
     full_name: "",
-    age_group: "",
-    class: "",
-    location: "",
     gender: "",
+    date_of_birth: "",
+    state: "",
+    city: "",
   });
   const [errors, setErrors] = useState<Errors>({});
+  const [dobOpen, setDobOpen] = useState(false);
 
   useEffect(() => {
     if (!existing) return;
     setForm({
       full_name: existing.full_name,
-      age_group: existing.age_group,
-      class: existing.class,
-      location: existing.location,
       gender: existing.gender,
+      date_of_birth: existing.date_of_birth ?? "",
+      state: existing.state ?? "",
+      city: existing.city ?? "",
     });
   }, [existing]);
 
   const save = useMutation({
-    mutationFn: async (input: ReturnType<typeof profileSchema.parse>) => {
-      const { error } = await supabase.from("profiles").upsert({ id: user.id, ...input });
-      if (error) throw error;
+    mutationFn: async () => {
+      if (locked) {
+        // Name and gender are fixed: only the editable details are sent.
+        const changes = profileUpdateSchema.parse(form);
+        const { error } = await supabase.from("profiles").update(changes).eq("id", user.id);
+        if (error) throw error;
+      } else {
+        const profile = profileSchema.parse(form);
+        const { error } = await supabase.from("profiles").insert({ id: user.id, ...profile });
+        if (error) throw error;
+      }
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
-      toast.success(existing ? "Profile updated" : "You're all set — welcome to KidPodium!");
+      toast.success(locked ? "Profile updated" : "You're all set — welcome to KidPodium!");
       await navigate({ to: "/" });
     },
     onError: () => toast.error("We couldn't save your profile. Please try again."),
@@ -74,24 +103,32 @@ function ProfileSetup() {
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const parsed = profileSchema.safeParse(form);
+    const parsed = (locked ? profileUpdateSchema : profileSchema).safeParse(form);
     if (!parsed.success) {
       const next: Errors = {};
       for (const issue of parsed.error.issues) {
-        const key = issue.path[0] as keyof Errors | undefined;
+        const key = issue.path[0] as FieldKey | undefined;
         if (key && !next[key]) next[key] = issue.message;
       }
       setErrors(next);
       return;
     }
     setErrors({});
-    save.mutate(parsed.data);
+    save.mutate();
   }
 
-  const set = (key: keyof typeof form) => (value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+  const set = (key: FieldKey) => (value: string) => {
+    setForm((prev) => ({ ...prev, [key]: value, ...(key === "state" ? { city: "" } : {}) }));
     setErrors(({ [key]: _cleared, ...rest }) => rest);
   };
+
+  const today = new Date();
+  const latestDob = subYears(today, MIN_AGE);
+  const earliestDob = subDays(subYears(today, MAX_AGE + 1), -1);
+  const dob = toDate(form.date_of_birth);
+  const ageGroup = ageGroupFromDob(form.date_of_birth);
+  const ageGroupLabel = AGE_GROUPS.find((group) => group.value === ageGroup)?.label;
+  const cities = citiesOf(form.state);
 
   return (
     <PageShell>
@@ -102,98 +139,127 @@ function ProfileSetup() {
           className="mx-auto max-w-xl space-y-6 rounded-3xl border bg-card p-6 shadow-soft sm:p-8"
         >
           <div className="flex items-center gap-3">
-            <LogoMark className="size-12" />
-            <div>
+            <LogoMark className="size-12 shrink-0" />
+            <div className="min-w-0">
               <h1 className="text-2xl font-semibold">
-                {existing ? "Your profile" : "Set up your profile"}
+                {locked ? "Your profile" : "Set up your profile"}
               </h1>
               <p className="text-sm text-muted-foreground">
-                {existing
+                {locked
                   ? "Keep your details up to date."
                   : "Tell us a little about you so we can find the right stage."}
               </p>
             </div>
           </div>
 
-          <Field label="Name" htmlFor="full_name" error={errors.full_name}>
-            <Input
-              id="full_name"
-              className="h-11"
-              autoComplete="name"
-              maxLength={80}
-              value={form.full_name}
-              onChange={(e) => set("full_name")(e.target.value)}
-            />
-          </Field>
-
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-bold">Age group</legend>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {AGE_GROUPS.map((group) => (
-                <label
-                  key={group.value}
-                  className={cn(
-                    "flex h-12 cursor-pointer items-center justify-center rounded-2xl border-2 text-sm font-bold transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring",
-                    form.age_group === group.value
-                      ? "border-primary bg-secondary text-secondary-foreground"
-                      : "border-border hover:bg-muted",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="age_group"
-                    className="sr-only"
-                    value={group.value}
-                    checked={form.age_group === group.value}
-                    onChange={() => set("age_group")(group.value)}
-                  />
-                  {group.label}
-                </label>
-              ))}
+          <div className="space-y-3">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Name *" htmlFor="full_name" error={errors.full_name}>
+                <Input
+                  id="full_name"
+                  className="h-11"
+                  autoComplete="name"
+                  maxLength={80}
+                  disabled={locked}
+                  value={form.full_name}
+                  onChange={(e) => set("full_name")(e.target.value)}
+                />
+              </Field>
+              <Field label="Gender *" htmlFor="gender" error={errors.gender}>
+                <Select value={form.gender} onValueChange={set("gender")} disabled={locked}>
+                  <SelectTrigger id="gender" className="h-11 w-full">
+                    <SelectValue placeholder="Choose one" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {GENDERS.map((g) => (
+                      <SelectItem key={g.value} value={g.value}>
+                        {g.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
             </div>
-            {errors.age_group ? (
-              <p className="text-sm text-destructive">{errors.age_group}</p>
-            ) : null}
-          </fieldset>
-
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Class" htmlFor="class" error={errors.class}>
-              <Input
-                id="class"
-                className="h-11"
-                placeholder="e.g. Class 7"
-                maxLength={40}
-                value={form.class}
-                onChange={(e) => set("class")(e.target.value)}
-              />
-            </Field>
-            <Field label="Location" htmlFor="location" error={errors.location}>
-              <Input
-                id="location"
-                className="h-11"
-                placeholder="City or town"
-                autoComplete="address-level2"
-                maxLength={80}
-                value={form.location}
-                onChange={(e) => set("location")(e.target.value)}
-              />
-            </Field>
+            <p className="text-sm text-muted-foreground">
+              {locked
+                ? "* Name and gender cannot be changed after your profile is set up."
+                : "* Once added, your name and gender cannot be changed."}
+            </p>
           </div>
 
-          <Field label="Gender" htmlFor="gender" error={errors.gender}>
-            <Select value={form.gender} onValueChange={set("gender")}>
-              <SelectTrigger id="gender" className="h-11">
-                <SelectValue placeholder="Choose one" />
-              </SelectTrigger>
-              <SelectContent>
-                {GENDERS.map((g) => (
-                  <SelectItem key={g.value} value={g.value}>
-                    {g.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <Field label="Date of birth" htmlFor="date_of_birth" error={errors.date_of_birth}>
+            <Popover open={dobOpen} onOpenChange={setDobOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  id="date_of_birth"
+                  type="button"
+                  variant="outline"
+                  className={cn(
+                    "h-11 w-full justify-start text-left font-normal",
+                    !dob && "text-muted-foreground",
+                  )}
+                >
+                  <CalendarIcon />
+                  {dob ? format(dob, "d MMMM yyyy") : <span>Pick your date of birth</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  captionLayout="dropdown"
+                  selected={dob}
+                  defaultMonth={dob ?? latestDob}
+                  startMonth={earliestDob}
+                  endMonth={latestDob}
+                  disabled={{ before: earliestDob, after: latestDob }}
+                  onSelect={(date) => {
+                    if (!date) return;
+                    set("date_of_birth")(format(date, "yyyy-MM-dd"));
+                    setDobOpen(false);
+                  }}
+                  className="pointer-events-auto p-3"
+                />
+              </PopoverContent>
+            </Popover>
+            {ageGroupLabel ? (
+              <p className="text-sm text-muted-foreground">
+                Your age group: <span className="font-bold text-foreground">{ageGroupLabel}</span>
+              </p>
+            ) : null}
           </Field>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Field label="State" htmlFor="state" error={errors.state}>
+              <Select value={form.state} onValueChange={set("state")}>
+                <SelectTrigger id="state" className="h-11 w-full">
+                  <SelectValue placeholder="Choose your state" />
+                </SelectTrigger>
+                <SelectContent className="max-h-72">
+                  {INDIA_STATES.map((state) => (
+                    <SelectItem key={state} value={state}>
+                      {state}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field label="City" htmlFor="city" error={errors.city}>
+              <Select value={form.city} onValueChange={set("city")} disabled={!form.state}>
+                <SelectTrigger id="city" className="h-11 w-full">
+                  <SelectValue
+                    placeholder={form.state ? "Choose your city" : "Pick a state first"}
+                  />
+                </SelectTrigger>
+                <SelectContent className="max-h-72">
+                  {cities.map((city) => (
+                    <SelectItem key={city} value={city}>
+                      {city}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          </div>
 
           <Button
             type="submit"
@@ -202,7 +268,7 @@ function ProfileSetup() {
             className="w-full"
             disabled={save.isPending || isPending}
           >
-            {save.isPending ? "Saving…" : existing ? "Save changes" : "Finish and go to homepage"}
+            {save.isPending ? "Saving…" : locked ? "Save changes" : "Finish and go to homepage"}
           </Button>
         </form>
       </div>

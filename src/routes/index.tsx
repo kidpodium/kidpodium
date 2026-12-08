@@ -53,7 +53,7 @@ const MILESTONES = [
 ];
 
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: UserRoundPlus, title: "Create your profile", text: "Tell us your age group and class." },
+  { icon: UserRoundPlus, title: "Create your profile", text: "Add your date of birth and city." },
   { icon: Swords, title: "Pick an activity", text: "Debate, tell a story or practise a speech." },
   { icon: Mic, title: "Take the stage", text: "Speak up and get friendly feedback." },
   { icon: Trophy, title: "Earn rewards", text: "Collect badges as your skills grow." },
