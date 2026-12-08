@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Auth state for UI comes from `useAuth` (`src/hooks/use-auth.ts`, query key `["auth-user"]`); the only `onAuthStateChange` listener is in `__root.tsx`. Why: one source of truth, no competing subscribers.
+- Signed-in-only pages go under `src/routes/_authenticated/`; `/` stays public. Why: the session is browser-only, so the gate runs client-side.
+- A user counts as fully registered when `user_metadata.password_set` is true and a `profiles` row exists; `/auth` routes them to the missing step. Why: sign-up is code-first, password second.
+- Profile validation lives in `src/lib/profile.ts` (zod) and mirrors the `profiles` table checks. Why: keep form and database rules in step.
+- Page chrome comes from `PageShell`; simple text pages use `ContentPage`. Why: consistent header/footer.
+- Brand colors, gradients and fonts are tokens/utilities in `src/styles.css` (`bg-brand-gradient`, `bg-navy`, `font-display`). Why: no hard-coded colors in components.
