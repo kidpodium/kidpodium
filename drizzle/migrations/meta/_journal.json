@@ -29,6 +29,13 @@
       "when": 1796884191920,
       "tag": "0003_debate_audio_read_bound_to_listener",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796886036607,
+      "tag": "0004_coins_and_stories",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BookOpen } from "lucide-react";
 
 import { ContentPage } from "@/components/ContentPage";
+import { STORY_COINS } from "@/lib/coins";
+import { STORY_TOPICS } from "@/lib/stories";
 
 const title = "Storytelling Studio | KidPodium";
 const description =
@@ -28,29 +30,14 @@ function Page() {
       eyebrow="Storytelling Studio"
       title="Tell a story worth hearing"
       intro={description}
-      note="Sample prompts — the studio is opening soon"
-      items={[
-        {
-          tag: "Adventure",
-          title: "The door that was not there yesterday",
-          text: "You find a new door at school. Where does it lead?",
-        },
-        {
-          tag: "Real life",
-          title: "A time I was brave",
-          text: "Share a true moment when you did something that scared you.",
-        },
-        {
-          tag: "Imagination",
-          title: "If animals ran the city",
-          text: "Describe one day in a town where animals are in charge.",
-        },
-        {
-          tag: "Future",
-          title: "A letter from the year 2075",
-          text: "Tell today's kids what the world looks like fifty years on.",
-        },
-      ]}
+      note={`Tell a story on any topic and earn ${STORY_COINS} coins`}
+      items={STORY_TOPICS.map((topic) => ({
+        tag: topic.tag,
+        title: topic.title,
+        text: topic.text,
+        link: { to: "/storytelling/$slug", params: { slug: topic.slug } },
+        linkLabel: "Tell this story",
+      }))}
     />
   );
 }

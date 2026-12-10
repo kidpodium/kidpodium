@@ -1,6 +1,6 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LogOut, UserRound, UserRoundPen } from "lucide-react";
+import { Coins, LogOut, UserRound, UserRoundPen } from "lucide-react";
 
 import { Logo } from "@/components/Logo";
 import {
@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { coinAwardsOptions } from "@/lib/coin-awards";
+import { coinBalance } from "@/lib/coins";
 
 const NAV = [
   { to: "/debates", label: "Debate Arena" },
@@ -31,6 +33,10 @@ export function SiteHeader() {
   const { user, profile } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { data: awards } = useQuery({
+    ...coinAwardsOptions(user?.id ?? ""),
+    enabled: !!user && !!profile,
+  });
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
@@ -53,32 +59,43 @@ export function SiteHeader() {
           ))}
         </nav>
         {user ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger className={profileButtonClass} aria-label="Your account">
-              {initial ? (
-                <span className="font-display text-lg font-semibold">{initial}</span>
-              ) : (
-                <UserRound className="size-5" />
-              )}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="min-w-0">
-                <p className="truncate">{profile?.full_name ?? "Welcome!"}</p>
-                <p className="truncate text-xs font-normal text-muted-foreground">{user.email}</p>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link to="/profile-setup">
-                  <UserRoundPen />
-                  {profile ? "My profile" : "Finish my profile"}
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => void handleSignOut()}>
-                <LogOut />
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex shrink-0 items-center gap-2">
+            {awards ? (
+              <p
+                className="flex h-11 items-center gap-1.5 rounded-full bg-sun px-3 font-extrabold text-sun-foreground"
+                aria-label={`Your coins: ${coinBalance(awards)}`}
+              >
+                <Coins className="size-5" aria-hidden />
+                <span data-testid="coin-balance">{coinBalance(awards)}</span>
+              </p>
+            ) : null}
+            <DropdownMenu>
+              <DropdownMenuTrigger className={profileButtonClass} aria-label="Your account">
+                {initial ? (
+                  <span className="font-display text-lg font-semibold">{initial}</span>
+                ) : (
+                  <UserRound className="size-5" />
+                )}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="min-w-0">
+                  <p className="truncate">{profile?.full_name ?? "Welcome!"}</p>
+                  <p className="truncate text-xs font-normal text-muted-foreground">{user.email}</p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/profile-setup">
+                    <UserRoundPen />
+                    {profile ? "My profile" : "Finish my profile"}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void handleSignOut()}>
+                  <LogOut />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         ) : (
           <Link to="/auth" className={profileButtonClass} aria-label="Sign in">
             <UserRound className="size-5" />

@@ -1,12 +1,14 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, notFound, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Hourglass } from "lucide-react";
+import { ArrowLeft, Coins, Hourglass } from "lucide-react";
 import { toast } from "sonner";
 
 import { DebateRecorder } from "@/components/DebateRecorder";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import { coinAwardsOptions } from "@/lib/coin-awards";
+import { DEBATE_COINS, debateCoinsFor } from "@/lib/coins";
 import {
   WaitForAnotherSpeakerError,
   debateTurnsOptions,
@@ -56,7 +58,15 @@ function BackLink() {
   );
 }
 
-function Notice({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
+function Notice({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="rounded-3xl border bg-card p-6 text-center">
       <h2 className="text-xl font-semibold">{title}</h2>
@@ -110,16 +120,29 @@ function Page() {
   const turnsQuery = debateTurnsOptions(debate.slug);
   const { data: turns } = useSuspenseQuery(turnsQuery);
 
+  const coinsQuery = coinAwardsOptions(user?.id ?? "");
+  const { data: awards } = useQuery({ ...coinsQuery, enabled: !!user });
+  const canEarn = !!awards && debateCoinsFor(awards, debate.slug, Infinity) > 0;
+
   const post = useMutation({
     mutationFn: postDebateTurn,
-    onSuccess: () => toast.success("Your turn is posted!"),
+    onSuccess: (_result, input) => {
+      const earned = awards ? debateCoinsFor(awards, debate.slug, input.seconds) : 0;
+      toast.success(
+        earned > 0 ? `Your turn is posted! You earned ${earned} coins.` : "Your turn is posted!",
+      );
+    },
     onError: (error) =>
       toast.error(
         error instanceof WaitForAnotherSpeakerError
           ? "Wait for another speaker before your next turn."
           : "We couldn't post your recording. Please try again.",
       ),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: turnsQuery.queryKey }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: turnsQuery.queryKey }),
+        queryClient.invalidateQueries({ queryKey: coinsQuery.queryKey }),
+      ]),
   });
 
   const loading = isLoading || profileLoading;
@@ -164,6 +187,12 @@ function Page() {
           </Notice>
         ) : (
           <>
+            {myTurn && canEarn ? (
+              <p className="flex items-center justify-center gap-2 text-sm font-bold text-muted-foreground">
+                <Coins className="size-4" /> Speak for more than 1 minute to earn {DEBATE_COINS}{" "}
+                coins on this topic.
+              </p>
+            ) : null}
             {myTurn ? (
               <DebateRecorder
                 // A fresh recorder after each posted turn.

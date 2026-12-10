@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      coin_awards: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          reason: string
+          topic_slug: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          reason: string
+          topic_slug?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          reason?: string
+          topic_slug?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coin_awards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       debate_entries: {
         Row: {
           age_group: string
@@ -101,6 +137,122 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      story_comments: {
+        Row: {
+          body: string
+          commenter_name: string
+          created_at: string
+          id: string
+          story_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          commenter_name?: string
+          created_at?: string
+          id?: string
+          story_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          commenter_name?: string
+          created_at?: string
+          id?: string
+          story_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_comments_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "story_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "story_comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      story_entries: {
+        Row: {
+          audio_path: string
+          created_at: string
+          duration_seconds: number
+          id: string
+          speaker_name: string
+          story_slug: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          audio_path: string
+          created_at?: string
+          duration_seconds: number
+          id?: string
+          speaker_name?: string
+          story_slug: string
+          user_id: string
+        }
+        Update: {
+          audio_path?: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          speaker_name?: string
+          story_slug?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      story_likes: {
+        Row: {
+          created_at: string
+          story_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          story_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          story_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_likes_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "story_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "story_likes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

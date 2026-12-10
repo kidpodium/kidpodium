@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Side } from "@/lib/debates";
+import { signedAudioUrls, uploadRecording } from "@/lib/recordings";
 
 const BUCKET = "debate-audio";
 
@@ -27,13 +28,11 @@ export const debateTurnsOptions = (slug: string) =>
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
-      if (data.length === 0) return [];
 
-      const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrls(
+      const urlByPath = await signedAudioUrls(
+        BUCKET,
         data.map((row) => row.audio_path),
-        60 * 60,
       );
-      const urlByPath = new Map((signed ?? []).map((item) => [item.path, item.signedUrl]));
 
       return data.map((row) => ({
         id: row.id,
@@ -57,14 +56,7 @@ export async function postDebateTurn(input: {
   audio: Blob;
   seconds: number;
 }) {
-  const type = input.audio.type.split(";")[0] || "audio/webm";
-  const extension = type.includes("mp4") ? "mp4" : type.includes("ogg") ? "ogg" : "webm";
-  const path = `${input.userId}/${crypto.randomUUID()}.${extension}`;
-
-  const upload = await supabase.storage
-    .from(BUCKET)
-    .upload(path, input.audio, { contentType: type });
-  if (upload.error) throw upload.error;
+  const path = await uploadRecording(BUCKET, input.userId, input.audio);
 
   const { error } = await supabase.from("debate_entries").insert({
     debate_slug: input.slug,

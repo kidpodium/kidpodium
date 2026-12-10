@@ -21,6 +21,7 @@ import { Route as SpeechCoachRouteImport } from './routes/speech-coach'
 import { Route as StorytellingRouteImport } from './routes/storytelling'
 import { Route as AuthenticatedProfileSetupRouteImport } from './routes/_authenticated/profile-setup'
 import { Route as AuthenticatedDebatesSlugRouteImport } from './routes/_authenticated/debates.$slug'
+import { Route as AuthenticatedStorytellingSlugRouteImport } from './routes/_authenticated/storytelling.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -83,6 +84,12 @@ const AuthenticatedDebatesSlugRoute =
     path: '/debates/$slug',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedStorytellingSlugRoute =
+  AuthenticatedStorytellingSlugRouteImport.update({
+    id: '/storytelling/$slug',
+    path: '/storytelling/$slug',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/storytelling': typeof StorytellingRoute
   '/profile-setup': typeof AuthenticatedProfileSetupRoute
   '/debates/$slug': typeof AuthenticatedDebatesSlugRoute
+  '/storytelling/$slug': typeof AuthenticatedStorytellingSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -109,6 +117,7 @@ export interface FileRoutesByTo {
   '/storytelling': typeof StorytellingRoute
   '/profile-setup': typeof AuthenticatedProfileSetupRoute
   '/debates/$slug': typeof AuthenticatedDebatesSlugRoute
+  '/storytelling/$slug': typeof AuthenticatedStorytellingSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -124,6 +133,7 @@ export interface FileRoutesById {
   '/storytelling': typeof StorytellingRoute
   '/_authenticated/profile-setup': typeof AuthenticatedProfileSetupRoute
   '/_authenticated/debates/$slug': typeof AuthenticatedDebatesSlugRoute
+  '/_authenticated/storytelling/$slug': typeof AuthenticatedStorytellingSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/storytelling'
     | '/profile-setup'
     | '/debates/$slug'
+    | '/storytelling/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/storytelling'
     | '/profile-setup'
     | '/debates/$slug'
+    | '/storytelling/$slug'
   id:
     | '__root__'
     | '/'
@@ -166,6 +178,7 @@ export interface FileRouteTypes {
     | '/storytelling'
     | '/_authenticated/profile-setup'
     | '/_authenticated/debates/$slug'
+    | '/_authenticated/storytelling/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -267,17 +280,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDebatesSlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/storytelling/$slug': {
+      id: '/_authenticated/storytelling/$slug'
+      path: '/storytelling/$slug'
+      fullPath: '/storytelling/$slug'
+      preLoaderRoute: typeof AuthenticatedStorytellingSlugRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileSetupRoute: typeof AuthenticatedProfileSetupRoute
   AuthenticatedDebatesSlugRoute: typeof AuthenticatedDebatesSlugRoute
+  AuthenticatedStorytellingSlugRoute: typeof AuthenticatedStorytellingSlugRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileSetupRoute: AuthenticatedProfileSetupRoute,
   AuthenticatedDebatesSlugRoute: AuthenticatedDebatesSlugRoute,
+  AuthenticatedStorytellingSlugRoute: AuthenticatedStorytellingSlugRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
