@@ -125,7 +125,7 @@ function StoryCard({ story, userId, slug }: { story: Story; userId: string; slug
     onSettled: refresh,
   });
 
-  const liked = story.likedBy.includes(userId);
+  const liked = story.likedByMe;
   const name = story.user_id === userId ? "You" : story.speaker_name;
   const inputId = `comment-${story.id}`;
 
@@ -160,7 +160,7 @@ function StoryCard({ story, userId, slug }: { story: Story; userId: string; slug
           )}
         >
           <Heart className={cn("size-5", liked && "fill-current")} />
-          <span data-testid="like-count">{story.likedBy.length}</span>
+          <span data-testid="like-count">{story.likeCount}</span>
         </button>
         <span className="inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground">
           <MessageCircle className="size-4" />

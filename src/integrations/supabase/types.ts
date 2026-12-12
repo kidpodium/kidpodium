@@ -187,6 +187,7 @@ export type Database = {
           created_at: string
           duration_seconds: number
           id: string
+          like_count: number
           speaker_name: string
           story_slug: string
           user_id: string
@@ -197,6 +198,7 @@ export type Database = {
           created_at?: string
           duration_seconds: number
           id?: string
+          like_count?: number
           speaker_name?: string
           story_slug: string
           user_id: string
@@ -206,6 +208,7 @@ export type Database = {
           created_at?: string
           duration_seconds?: number
           id?: string
+          like_count?: number
           speaker_name?: string
           story_slug?: string
           user_id?: string

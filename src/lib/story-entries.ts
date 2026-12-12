@@ -20,8 +20,9 @@ export type Story = {
   duration_seconds: number;
   created_at: string;
   audioUrl: string | null;
-  /** Ids of the kids who liked this story. */
-  likedBy: string[];
+  likeCount: number;
+  /** Whether the signed-in child liked this story. */
+  likedByMe: boolean;
   comments: StoryComment[];
 };
 
@@ -33,7 +34,7 @@ export const storiesOptions = (slug: string) =>
       const { data, error } = await supabase
         .from("story_entries")
         .select(
-          "id, user_id, audio_path, duration_seconds, speaker_name, created_at, story_likes(user_id), story_comments(id, user_id, commenter_name, body, created_at)",
+          "id, user_id, audio_path, duration_seconds, speaker_name, created_at, like_count, story_likes(user_id), story_comments(id, user_id, commenter_name, body, created_at)",
         )
         .eq("story_slug", slug)
         .order("created_at", { ascending: false })
@@ -53,7 +54,9 @@ export const storiesOptions = (slug: string) =>
         duration_seconds: row.duration_seconds,
         created_at: row.created_at,
         audioUrl: urlByPath.get(row.audio_path) ?? null,
-        likedBy: row.story_likes.map((like) => like.user_id),
+        likeCount: row.like_count,
+        // The database only returns the signed-in child's own likes.
+        likedByMe: row.story_likes.length > 0,
         comments: row.story_comments,
       }));
     },

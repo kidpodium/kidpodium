@@ -36,6 +36,13 @@
       "when": 1796886036607,
       "tag": "0004_coins_and_stories",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797057693396,
+      "tag": "0005_story_likes_private_with_like_count",
+      "breakpoints": true
     }
   ]
 }
