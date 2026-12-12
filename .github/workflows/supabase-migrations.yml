@@ -1,0 +1,39 @@
+name: Deploy Migrations to Supabase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "drizzle/migrations/**"
+      - "supabase/external-setup/**"
+      - "scripts/mirror-migrations.mjs"
+      - ".github/workflows/supabase-migrations.yml"
+  workflow_dispatch:
+
+# One deploy at a time, so two pushes never apply migrations side by side.
+concurrency:
+  group: supabase-migrations
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_PROJECT_REF: xohbvmysiexbgjccfrfz
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Mirror database changes into supabase/migrations
+        run: node scripts/mirror-migrations.mjs
+
+      - name: Link the Supabase project
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+
+      - name: Apply new migrations
+        run: supabase db push --include-all --yes
