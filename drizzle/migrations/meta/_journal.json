@@ -43,6 +43,13 @@
       "when": 1797057693396,
       "tag": "0005_story_likes_private_with_like_count",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797059597818,
+      "tag": "0006_lock_profile_state_city",
+      "breakpoints": true
     }
   ]
 }
