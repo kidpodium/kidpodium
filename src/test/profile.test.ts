@@ -61,9 +61,15 @@ describe("profile rules", () => {
     for (const state of INDIA_STATES) expect(citiesOf(state).length).toBeGreaterThan(0);
   });
 
-  it("never lets name or gender through when an existing profile is edited", () => {
-    const edited = profileUpdateSchema.parse({ ...valid, full_name: "Other", gender: "boy" });
-    expect(Object.keys(edited).sort()).toEqual(["city", "date_of_birth", "state"]);
+  it("never lets name, gender, state or city through when an existing profile is edited", () => {
+    const edited = profileUpdateSchema.parse({
+      ...valid,
+      full_name: "Other",
+      gender: "boy",
+      state: "Maharashtra",
+      city: "Mumbai",
+    });
+    expect(Object.keys(edited)).toEqual(["date_of_birth"]);
   });
 });
 

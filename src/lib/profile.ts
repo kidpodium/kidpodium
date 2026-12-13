@@ -55,14 +55,12 @@ export function ageGroupFromDob(
   return "15-18";
 }
 
-/** What a child may still change after the profile is created. */
+/** The only detail a child may still change after the profile is created. */
 const editableFields = {
   date_of_birth: z
     .string()
     .min(1, "Please pick your date of birth")
     .refine((dob) => ageGroupFromDob(dob) !== null, "KidPodium is for ages 9 to 18"),
-  state: z.string().min(1, "Pick your state"),
-  city: z.string().min(1, "Pick your city"),
 };
 
 function checkCity(value: { state: string; city: string }, ctx: z.RefinementCtx) {
@@ -73,13 +71,15 @@ function checkCity(value: { state: string; city: string }, ctx: z.RefinementCtx)
   }
 }
 
-export const profileUpdateSchema = z.object(editableFields).superRefine(checkCity);
+export const profileUpdateSchema = z.object(editableFields);
 
-/** Name and gender are set once, when the profile is created. */
+/** Name, gender, state and city are set once, when the profile is created. */
 export const profileSchema = z
   .object({
     full_name: z.string().trim().min(1, "Please tell us your name").max(80, "Name is too long"),
     gender: z.enum(["girl", "boy", "other", "prefer_not_to_say"], { message: "Pick an option" }),
+    state: z.string().min(1, "Pick your state"),
+    city: z.string().min(1, "Pick your city"),
     ...editableFields,
   })
   .superRefine(checkCity);

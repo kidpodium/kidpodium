@@ -61,13 +61,14 @@ export function SiteHeader() {
         {user ? (
           <div className="flex shrink-0 items-center gap-2">
             {awards ? (
-              <p
-                className="flex h-11 items-center gap-1.5 rounded-full bg-sun px-3 font-extrabold text-sun-foreground"
+              <Link
+                to="/coins"
+                className="flex h-11 items-center gap-1.5 rounded-full bg-sun px-3 font-extrabold text-sun-foreground transition-opacity hover:opacity-85 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={`Your coins: ${coinBalance(awards)}`}
               >
                 <Coins className="size-5" aria-hidden />
                 <span data-testid="coin-balance">{coinBalance(awards)}</span>
-              </p>
+              </Link>
             ) : null}
             <DropdownMenu>
               <DropdownMenuTrigger className={profileButtonClass} aria-label="Your account">

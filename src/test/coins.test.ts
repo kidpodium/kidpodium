@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   SIGNUP_COINS,
   coinBalance,
+  coinReasonLabel,
   debateCoinsFor,
   storyCoinsFor,
   type CoinAward,
@@ -35,6 +36,21 @@ describe("bonus coins", () => {
     expect(storyCoinsFor(awards, "letter-from-2075")).toBe(0);
     expect(storyCoinsFor(awards, "a-time-i-was-brave")).toBe(15);
     expect(coinBalance(awards)).toBe(40);
+  });
+});
+
+describe("coins list reasons", () => {
+  it("calls the sign-up coins a joining bonus", () => {
+    expect(coinReasonLabel(signup)).toBe("Joining bonus");
+  });
+
+  it("names the topic the coins were awarded for", () => {
+    expect(coinReasonLabel({ reason: "debate", topic_slug: "phones-in-class" })).toBe(
+      "Awarded for participating in the debate: Should phones be allowed in class?",
+    );
+    expect(coinReasonLabel({ reason: "story", topic_slug: "a-time-i-was-brave" })).toBe(
+      "Awarded for sharing a story: A time I was brave",
+    );
   });
 });
 

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { format, subDays, subYears } from "date-fns";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Lock } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -83,7 +83,7 @@ function ProfileSetup() {
   const save = useMutation({
     mutationFn: async () => {
       if (locked) {
-        // Name and gender are fixed: only the editable details are sent.
+        // Name, gender, state and city are fixed: only the date of birth is sent.
         const changes = profileUpdateSchema.parse(form);
         const { error } = await supabase.from("profiles").update(changes).eq("id", user.id);
         if (error) throw error;
@@ -129,6 +129,7 @@ function ProfileSetup() {
   const ageGroup = ageGroupFromDob(form.date_of_birth);
   const ageGroupLabel = AGE_GROUPS.find((group) => group.value === ageGroup)?.label;
   const cities = citiesOf(form.state);
+  const genderLabel = GENDERS.find((g) => g.value === form.gender)?.label ?? "";
 
   return (
     <PageShell>
@@ -146,46 +147,71 @@ function ProfileSetup() {
               </h1>
               <p className="text-sm text-muted-foreground">
                 {locked
-                  ? "Keep your details up to date."
+                  ? "Here are your KidPodium details."
                   : "Tell us a little about you so we can find the right stage."}
               </p>
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div className="grid gap-6 sm:grid-cols-2">
-              <Field label="Name *" htmlFor="full_name" error={errors.full_name}>
-                <Input
-                  id="full_name"
-                  className="h-11"
-                  autoComplete="name"
-                  maxLength={80}
-                  disabled={locked}
-                  value={form.full_name}
-                  onChange={(e) => set("full_name")(e.target.value)}
-                />
-              </Field>
-              <Field label="Gender *" htmlFor="gender" error={errors.gender}>
-                <Select value={form.gender} onValueChange={set("gender")} disabled={locked}>
-                  <SelectTrigger id="gender" className="h-11 w-full">
-                    <SelectValue placeholder="Choose one" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {GENDERS.map((g) => (
-                      <SelectItem key={g.value} value={g.value}>
-                        {g.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
+          {locked ? (
+            <section
+              aria-label="Your details"
+              className="rounded-2xl bg-brand-gradient p-5 text-primary-foreground sm:p-6"
+            >
+              <p className="text-sm font-bold opacity-90">Name</p>
+              <p
+                className="font-display text-3xl font-semibold break-words"
+                data-testid="locked-name"
+              >
+                {form.full_name}
+              </p>
+              <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+                {[
+                  { label: "Gender", value: genderLabel },
+                  { label: "State", value: form.state },
+                  { label: "City", value: form.city },
+                ].map((item) => (
+                  <div key={item.label} className="min-w-0 rounded-xl bg-background/15 px-3 py-2">
+                    <dt className="text-xs font-bold opacity-90">{item.label}</dt>
+                    <dd className="text-lg font-extrabold break-words">{item.value || "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 flex items-center gap-1.5 text-sm opacity-90">
+                <Lock className="size-4 shrink-0" aria-hidden />
+                Name, gender, state and city cannot be changed.
+              </p>
+            </section>
+          ) : (
+            <div className="space-y-3">
+              <div className="grid gap-6 sm:grid-cols-2">
+                <Field label="Name *" htmlFor="full_name" error={errors.full_name}>
+                  <Input
+                    id="full_name"
+                    className="h-11"
+                    autoComplete="name"
+                    maxLength={80}
+                    value={form.full_name}
+                    onChange={(e) => set("full_name")(e.target.value)}
+                  />
+                </Field>
+                <Field label="Gender *" htmlFor="gender" error={errors.gender}>
+                  <Select value={form.gender} onValueChange={set("gender")}>
+                    <SelectTrigger id="gender" className="h-11 w-full">
+                      <SelectValue placeholder="Choose one" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {GENDERS.map((g) => (
+                        <SelectItem key={g.value} value={g.value}>
+                          {g.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </div>
             </div>
-            <p className="text-sm text-muted-foreground">
-              {locked
-                ? "* Name and gender cannot be changed after your profile is set up."
-                : "* Once added, your name and gender cannot be changed."}
-            </p>
-          </div>
+          )}
 
           <Field label="Date of birth" htmlFor="date_of_birth" error={errors.date_of_birth}>
             <Popover open={dobOpen} onOpenChange={setDobOpen}>
@@ -228,38 +254,45 @@ function ProfileSetup() {
             ) : null}
           </Field>
 
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="State" htmlFor="state" error={errors.state}>
-              <Select value={form.state} onValueChange={set("state")}>
-                <SelectTrigger id="state" className="h-11 w-full">
-                  <SelectValue placeholder="Choose your state" />
-                </SelectTrigger>
-                <SelectContent className="max-h-72">
-                  {INDIA_STATES.map((state) => (
-                    <SelectItem key={state} value={state}>
-                      {state}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field label="City" htmlFor="city" error={errors.city}>
-              <Select value={form.city} onValueChange={set("city")} disabled={!form.state}>
-                <SelectTrigger id="city" className="h-11 w-full">
-                  <SelectValue
-                    placeholder={form.state ? "Choose your city" : "Pick a state first"}
-                  />
-                </SelectTrigger>
-                <SelectContent className="max-h-72">
-                  {cities.map((city) => (
-                    <SelectItem key={city} value={city}>
-                      {city}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-          </div>
+          {locked ? null : (
+            <>
+              <div className="grid gap-6 sm:grid-cols-2">
+                <Field label="State *" htmlFor="state" error={errors.state}>
+                  <Select value={form.state} onValueChange={set("state")}>
+                    <SelectTrigger id="state" className="h-11 w-full">
+                      <SelectValue placeholder="Choose your state" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-72">
+                      {INDIA_STATES.map((state) => (
+                        <SelectItem key={state} value={state}>
+                          {state}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field label="City *" htmlFor="city" error={errors.city}>
+                  <Select value={form.city} onValueChange={set("city")} disabled={!form.state}>
+                    <SelectTrigger id="city" className="h-11 w-full">
+                      <SelectValue
+                        placeholder={form.state ? "Choose your city" : "Pick a state first"}
+                      />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-72">
+                      {cities.map((city) => (
+                        <SelectItem key={city} value={city}>
+                          {city}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                * Once added, your name, gender, state and city cannot be changed.
+              </p>
+            </>
+          )}
 
           <Button
             type="submit"

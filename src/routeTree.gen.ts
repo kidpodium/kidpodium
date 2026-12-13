@@ -19,6 +19,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as SpeechCoachRouteImport } from './routes/speech-coach'
 import { Route as StorytellingRouteImport } from './routes/storytelling'
+import { Route as AuthenticatedCoinsRouteImport } from './routes/_authenticated/coins'
 import { Route as AuthenticatedProfileSetupRouteImport } from './routes/_authenticated/profile-setup'
 import { Route as AuthenticatedDebatesSlugRouteImport } from './routes/_authenticated/debates.$slug'
 import { Route as AuthenticatedStorytellingSlugRouteImport } from './routes/_authenticated/storytelling.$slug'
@@ -72,6 +73,11 @@ const StorytellingRoute = StorytellingRouteImport.update({
   path: '/storytelling',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCoinsRoute = AuthenticatedCoinsRouteImport.update({
+  id: '/coins',
+  path: '/coins',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedProfileSetupRoute =
   AuthenticatedProfileSetupRouteImport.update({
     id: '/profile-setup',
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/safety': typeof SafetyRoute
   '/speech-coach': typeof SpeechCoachRoute
   '/storytelling': typeof StorytellingRoute
+  '/coins': typeof AuthenticatedCoinsRoute
   '/profile-setup': typeof AuthenticatedProfileSetupRoute
   '/debates/$slug': typeof AuthenticatedDebatesSlugRoute
   '/storytelling/$slug': typeof AuthenticatedStorytellingSlugRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/safety': typeof SafetyRoute
   '/speech-coach': typeof SpeechCoachRoute
   '/storytelling': typeof StorytellingRoute
+  '/coins': typeof AuthenticatedCoinsRoute
   '/profile-setup': typeof AuthenticatedProfileSetupRoute
   '/debates/$slug': typeof AuthenticatedDebatesSlugRoute
   '/storytelling/$slug': typeof AuthenticatedStorytellingSlugRoute
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   '/safety': typeof SafetyRoute
   '/speech-coach': typeof SpeechCoachRoute
   '/storytelling': typeof StorytellingRoute
+  '/_authenticated/coins': typeof AuthenticatedCoinsRoute
   '/_authenticated/profile-setup': typeof AuthenticatedProfileSetupRoute
   '/_authenticated/debates/$slug': typeof AuthenticatedDebatesSlugRoute
   '/_authenticated/storytelling/$slug': typeof AuthenticatedStorytellingSlugRoute
@@ -147,6 +156,7 @@ export interface FileRouteTypes {
     | '/safety'
     | '/speech-coach'
     | '/storytelling'
+    | '/coins'
     | '/profile-setup'
     | '/debates/$slug'
     | '/storytelling/$slug'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/safety'
     | '/speech-coach'
     | '/storytelling'
+    | '/coins'
     | '/profile-setup'
     | '/debates/$slug'
     | '/storytelling/$slug'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/safety'
     | '/speech-coach'
     | '/storytelling'
+    | '/_authenticated/coins'
     | '/_authenticated/profile-setup'
     | '/_authenticated/debates/$slug'
     | '/_authenticated/storytelling/$slug'
@@ -266,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StorytellingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/coins': {
+      id: '/_authenticated/coins'
+      path: '/coins'
+      fullPath: '/coins'
+      preLoaderRoute: typeof AuthenticatedCoinsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/profile-setup': {
       id: '/_authenticated/profile-setup'
       path: '/profile-setup'
@@ -291,12 +310,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCoinsRoute: typeof AuthenticatedCoinsRoute
   AuthenticatedProfileSetupRoute: typeof AuthenticatedProfileSetupRoute
   AuthenticatedDebatesSlugRoute: typeof AuthenticatedDebatesSlugRoute
   AuthenticatedStorytellingSlugRoute: typeof AuthenticatedStorytellingSlugRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCoinsRoute: AuthenticatedCoinsRoute,
   AuthenticatedProfileSetupRoute: AuthenticatedProfileSetupRoute,
   AuthenticatedDebatesSlugRoute: AuthenticatedDebatesSlugRoute,
   AuthenticatedStorytellingSlugRoute: AuthenticatedStorytellingSlugRoute,
