@@ -1,0 +1,15 @@
+// Cloudflare Workers settings for KidPodium.
+//
+// Keep this file small: the build (Nitro, cloudflare-module preset) writes the complete
+// Worker config to <output>/server/wrangler.json and points Wrangler at it through
+// .wrangler/deploy/config.json. It fills in `main` (server/index.mjs), the static
+// `assets` directory and binding, `nodejs_compat`, `no_bundle` and the module rules,
+// and merges the settings below into that file. Never set `main` or `assets` here:
+// the build overrides them. Run Wrangler only after a build.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kidpodium",
+  // Pinned so the Worker runtime behaviour does not change from one build to the next.
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true }
+}
