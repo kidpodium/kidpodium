@@ -16,7 +16,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import hero from "@/assets/hero-kids.webp.asset.json";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -163,7 +162,7 @@ function Index() {
             </ul>
           </div>
           <img
-            src={hero.url}
+            src="/hero-kids.webp"
             alt="Three kids taking turns speaking at a podium on a stage"
             width={1100}
             height={1005}
