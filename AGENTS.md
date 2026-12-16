@@ -35,6 +35,7 @@ use the editor.
 - Signed-in-only pages go under `src/routes/_authenticated/`; `/` stays public. Why: the session is browser-only, so the gate runs client-side.
 - A user counts as fully registered when `user_metadata.password_set` is true and a `profiles` row exists; `/auth` routes them to the missing step. Why: sign-up is code-first, password second.
 - Profile validation lives in `src/lib/profile.ts` (zod) and mirrors the `profiles` table checks. Why: keep form and database rules in step.
+- Parent-created child forms use `ChildDetailsForm` and `src/lib/child-profile.ts`; saved details have no editable fields and must also be protected server-side. Why: keep the new family flow separate from legacy child profiles.
 - Age group is always derived from `profiles.date_of_birth` with `ageGroupFromDob`, never stored. Why: a stored group goes stale on birthdays.
 - Editing an existing profile sends only the columns `authenticated` has column-level UPDATE on (`profileUpdateSchema`); locked fields are enforced by those grants and shown as read-only text, so use `update`, not `upsert`. Why: the database, not the form, guarantees locked fields.
 - Debate topics and their age filter live in `src/lib/debates.ts`; state/city options in `src/lib/india-locations.ts`. Why: routes stay presentational and rules are testable.

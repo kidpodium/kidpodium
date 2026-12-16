@@ -50,6 +50,13 @@
       "when": 1797059597818,
       "tag": "0006_lock_profile_state_city",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797433525167,
+      "tag": "0007_parent_accounts_and_child_ownership",
+      "breakpoints": true
     }
   ]
 }

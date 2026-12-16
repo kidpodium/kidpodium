@@ -35,6 +35,21 @@ export function SetPassword({
     }
     setError(null);
     setBusy(true);
+    const { data: sessionData } = await supabase.auth.getUser();
+    if (sessionData.user?.user_metadata["parent_registration"] === true) {
+      const fullName = sessionData.user.user_metadata["parent_name"];
+      if (typeof fullName !== "string") {
+        setError("Your parent name is missing. Please restart registration.");
+        setBusy(false);
+        return;
+      }
+      const { error: parentError } = await supabase.rpc("register_parent", { _full_name: fullName });
+      if (parentError) {
+        setError("We couldn't finish your parent account. Please try again.");
+        setBusy(false);
+        return;
+      }
+    }
     const { data, error: updateError } = await supabase.auth.updateUser({
       password,
       data: { password_set: true },
@@ -45,6 +60,7 @@ export function SetPassword({
       return;
     }
     queryClient.setQueryData(["auth-user"], data.user);
+    await queryClient.invalidateQueries({ queryKey: ["parent-account"] });
     toast.success("Password saved!");
     onDone?.();
   }

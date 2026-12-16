@@ -30,7 +30,7 @@ const profileButtonClass =
   "flex size-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition-colors hover:bg-secondary/70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 export function SiteHeader() {
-  const { user, profile } = useAuth();
+  const { user, profile, parent } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: awards } = useQuery({
@@ -45,7 +45,7 @@ export function SiteHeader() {
     await navigate({ to: "/auth", replace: true });
   }
 
-  const initial = profile?.full_name.trim().charAt(0).toUpperCase();
+  const initial = (parent?.full_name ?? profile?.full_name)?.trim().charAt(0).toUpperCase();
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md">
@@ -80,14 +80,14 @@ export function SiteHeader() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel className="min-w-0">
-                  <p className="truncate">{profile?.full_name ?? "Welcome!"}</p>
+                  <p className="truncate">{parent?.full_name ?? profile?.full_name ?? "Welcome!"}</p>
                   <p className="truncate text-xs font-normal text-muted-foreground">{user.email}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link to="/profile-setup">
+                  <Link to={parent ? "/dashboard" : "/profile-setup"}>
                     <UserRoundPen />
-                    {profile ? "My profile" : "Finish my profile"}
+                    {parent ? "Parent dashboard" : profile ? "My profile" : "Finish my profile"}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => void handleSignOut()}>

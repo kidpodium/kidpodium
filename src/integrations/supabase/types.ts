@@ -95,6 +95,59 @@ export type Database = {
           },
         ]
       }
+      parent_accounts: {
+        Row: {
+          created_at: string
+          full_name: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          full_name: string
+          id: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      parent_children: {
+        Row: {
+          child_id: string
+          created_at: string
+          parent_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          child_id: string
+          created_at?: string
+          parent_id: string
+        }
+        Update: {
+          child_id?: string
+          created_at?: string
+          parent_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parent_children_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "parent_children_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "parent_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           age_group: string | null
@@ -264,6 +317,7 @@ export type Database = {
     Functions: {
       age_group_of: { Args: { _dob: string }; Returns: string }
       my_age_group: { Args: Record<PropertyKey, never>; Returns: string }
+      register_parent: { Args: { _full_name: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

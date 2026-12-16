@@ -20,6 +20,7 @@ import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as SpeechCoachRouteImport } from './routes/speech-coach'
 import { Route as StorytellingRouteImport } from './routes/storytelling'
 import { Route as AuthenticatedCoinsRouteImport } from './routes/_authenticated/coins'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedProfileSetupRouteImport } from './routes/_authenticated/profile-setup'
 import { Route as AuthenticatedDebatesSlugRouteImport } from './routes/_authenticated/debates.$slug'
 import { Route as AuthenticatedStorytellingSlugRouteImport } from './routes/_authenticated/storytelling.$slug'
@@ -78,6 +79,11 @@ const AuthenticatedCoinsRoute = AuthenticatedCoinsRouteImport.update({
   path: '/coins',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedProfileSetupRoute =
   AuthenticatedProfileSetupRouteImport.update({
     id: '/profile-setup',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/speech-coach': typeof SpeechCoachRoute
   '/storytelling': typeof StorytellingRoute
   '/coins': typeof AuthenticatedCoinsRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
   '/profile-setup': typeof AuthenticatedProfileSetupRoute
   '/debates/$slug': typeof AuthenticatedDebatesSlugRoute
   '/storytelling/$slug': typeof AuthenticatedStorytellingSlugRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/speech-coach': typeof SpeechCoachRoute
   '/storytelling': typeof StorytellingRoute
   '/coins': typeof AuthenticatedCoinsRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
   '/profile-setup': typeof AuthenticatedProfileSetupRoute
   '/debates/$slug': typeof AuthenticatedDebatesSlugRoute
   '/storytelling/$slug': typeof AuthenticatedStorytellingSlugRoute
@@ -140,6 +148,7 @@ export interface FileRoutesById {
   '/speech-coach': typeof SpeechCoachRoute
   '/storytelling': typeof StorytellingRoute
   '/_authenticated/coins': typeof AuthenticatedCoinsRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/profile-setup': typeof AuthenticatedProfileSetupRoute
   '/_authenticated/debates/$slug': typeof AuthenticatedDebatesSlugRoute
   '/_authenticated/storytelling/$slug': typeof AuthenticatedStorytellingSlugRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/speech-coach'
     | '/storytelling'
     | '/coins'
+    | '/dashboard'
     | '/profile-setup'
     | '/debates/$slug'
     | '/storytelling/$slug'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/speech-coach'
     | '/storytelling'
     | '/coins'
+    | '/dashboard'
     | '/profile-setup'
     | '/debates/$slug'
     | '/storytelling/$slug'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/speech-coach'
     | '/storytelling'
     | '/_authenticated/coins'
+    | '/_authenticated/dashboard'
     | '/_authenticated/profile-setup'
     | '/_authenticated/debates/$slug'
     | '/_authenticated/storytelling/$slug'
@@ -285,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCoinsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/profile-setup': {
       id: '/_authenticated/profile-setup'
       path: '/profile-setup'
@@ -311,6 +330,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCoinsRoute: typeof AuthenticatedCoinsRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedProfileSetupRoute: typeof AuthenticatedProfileSetupRoute
   AuthenticatedDebatesSlugRoute: typeof AuthenticatedDebatesSlugRoute
   AuthenticatedStorytellingSlugRoute: typeof AuthenticatedStorytellingSlugRoute
@@ -318,6 +338,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCoinsRoute: AuthenticatedCoinsRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedProfileSetupRoute: AuthenticatedProfileSetupRoute,
   AuthenticatedDebatesSlugRoute: AuthenticatedDebatesSlugRoute,
   AuthenticatedStorytellingSlugRoute: AuthenticatedStorytellingSlugRoute,

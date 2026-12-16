@@ -2,6 +2,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { parentAccountOptions } from "@/lib/parent-accounts";
 
 export const authUserOptions = queryOptions({
   queryKey: ["auth-user"],
@@ -35,10 +36,13 @@ export function useAuth() {
   const userQuery = useQuery({ ...authUserOptions, enabled: mounted });
   const user = mounted ? (userQuery.data ?? null) : null;
   const profileQuery = useQuery({ ...profileOptions(user?.id ?? ""), enabled: !!user });
+  const parentQuery = useQuery({ ...parentAccountOptions(user?.id ?? ""), enabled: !!user });
 
   return {
     user,
     profile: profileQuery.data ?? null,
+    parent: parentQuery.data ?? null,
+    parentLoading: !!user && parentQuery.isPending,
     isLoading: !mounted || userQuery.isPending,
     profileLoading: !!user && profileQuery.isPending,
     hasPassword: !!user && user.user_metadata["password_set"] === true,
